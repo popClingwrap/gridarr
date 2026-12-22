@@ -178,32 +178,50 @@ describe('get()', () => {
         )
       : expect(grid.get(sampleCoord.x, sampleCoord.y)).toStrictEqual(expected);
   });
-  //TODO - Refactored to here. test error cases for get()
-  // it.each([
-  //   {
-  //     sampleCoord: { x: -1, y: 0 },
-  //     expected: { index: 3, x: 3, y: 0 },
-  //     wrap: Wrap.BOTH,
-  //     desc: 'negative X target, wrap both',
-  //   },
-  //   {
-  //     sampleCoord: { x: 0, y: -1 },
-  //     expected: { index: 12, x: 0, y: 3 },
-  //     wrap: Wrap.BOTH,
-  //     desc: 'negative Y target, wrap both',
-  //   },
-  //   {
-  //     sampleCoord: { x: -1, y: -1 },
-  //     expected: { index: 15, x: 3, y: 3 },
-  //     wrap: Wrap.BOTH,
-  //     desc: 'negative XY target, wrap both',
-  //   },
-  // ])('throws  for $desc', ({ sampleCoord, expected, wrap, desc }) => {
-  //   const grid = wrap
-  //     ? new GridArr({ width: 4, height: 4, wrap })
-  //     : new GridArr({ width: 4, height: 4 });
-  //   expectShapeAtCoord(grid, expected, sampleCoord);
-  // });
+
+  it.each([
+    {
+      sampleCoord: { x: 5, y: 5 },
+      expected: { index: 1, x: 1, y: 0 },
+      gridWrap: null,
+      tempWrap: null,
+      desc: 'target out of XY bounds, no wrapping',
+    },
+    {
+      sampleCoord: { x: 5, y: 5 },
+      expected: { index: 1, x: 1, y: 0 },
+      gridWrap: Wrap.HORIZONTAL,
+      tempWrap: null,
+      desc: 'target out of XY bounds, X wrapping',
+    },
+    {
+      sampleCoord: { x: 5, y: 5 },
+      expected: { index: 1, x: 1, y: 0 },
+      gridWrap: Wrap.VERTICAL,
+      tempWrap: null,
+      desc: 'target out of XY bounds, Y wrapping',
+    },
+    {
+      sampleCoord: { x: 6, y: 0 },
+      expected: { index: 1, x: 1, y: 0 },
+      gridWrap: Wrap.VERTICAL,
+      tempWrap: null,
+      desc: 'target out of X bounds, Y wrapping',
+    },
+    {
+      sampleCoord: { x: 1, y: 6 },
+      expected: { index: 1, x: 1, y: 0 },
+      gridWrap: Wrap.HORIZONTAL,
+      tempWrap: null,
+      desc: 'target out of Y bounds, X wrapping',
+    },
+  ])('UNDEFINED for $desc', ({ sampleCoord, expected, gridWrap, tempWrap }) => {
+    const grid = gridWrap
+      ? new GridArr({ width: 4, height: 4, wrap: gridWrap })
+      : new GridArr({ width: 4, height: 4 });
+
+    expect(grid.get(sampleCoord.x, sampleCoord.y)).toBeUndefined();
+  });
 });
 
 describe('toIndex() conversion method', () => {
