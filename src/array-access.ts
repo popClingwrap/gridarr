@@ -47,9 +47,9 @@ export function setByIndex<T>(
 
 /**
  * Safe getter using buffer index, with bounds checking. Returns undefined if out of bounds.
- * @param grid
- * @param index
- * @returns
+ * @param grid - An instance of GridArr
+ * @param index - The buffer index to retrieve a value from
+ * @returns <T>|undefined - Value from the buffer
  */
 export function getByIndex<T>(
   grid: { readonly [GRID_BUFFER]: T[] },
