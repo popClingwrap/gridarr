@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Wrap } from '../grid.model.js';
-import { getByIndex, setByIndex, toIndex } from '../array-access.js';
+import { getByIndex, setByIndex, toCoord, toIndex } from '../array-access.js';
 import { GridArr } from '../index.js';
 import { GridArrError, GridArrErrorCode } from '../error-factory.js';
 
@@ -22,36 +22,38 @@ describe('toIndex()', () => {
   });
 });
 
-describe('setByIndex() with in-bounds target', () => {
-  it('set the supplied value at the correct buffer index', () => {
-    const grid = new GridArr<string>({
-      width: 10,
-      height: 10,
-      fill: (i, x, y) => `${i}, ${x}, ${y}`,
+describe('setByIndex()', () => {
+  describe('with in-bounds target', () => {
+    it('set the supplied value at the correct buffer index', () => {
+      const grid = new GridArr<string>({
+        width: 10,
+        height: 10,
+        fill: (i, x, y) => `${i}, ${x}, ${y}`,
+      });
+      setByIndex(grid, 5, 'foo');
+      expect(grid.get(5, 0)).toBe('foo');
     });
-    setByIndex(grid, 5, 'foo');
-    expect(grid.get(5, 0)).toBe('foo');
   });
-});
 
-describe('setByIndex() with out-of-bounds target', () => {
-  it('thrown an error when an out-of-bounds buffer index is targeted', () => {
-    const grid = new GridArr<string>({
-      width: 10,
-      height: 10,
-      fill: (i, x, y) => `${i}, ${x}, ${y}`,
+  describe('with out-of-bounds target', () => {
+    it('thrown an error when an out-of-bounds buffer index is targeted', () => {
+      const grid = new GridArr<string>({
+        width: 10,
+        height: 10,
+        fill: (i, x, y) => `${i}, ${x}, ${y}`,
+      });
+
+      try {
+        setByIndex(grid, 500, 'foo');
+        expect.fail(
+          `Expected GridArrError [${GridArrErrorCode.OUT_OF_RANGE}] to be thrown but get() was successful`
+        );
+      } catch (err) {
+        expect(err).toBeInstanceOf(GridArrError);
+        const error = err as GridArrError;
+        expect(error.code).toBe(GridArrErrorCode.OUT_OF_RANGE);
+      }
     });
-
-    try {
-      setByIndex(grid, 500, 'foo');
-      expect.fail(
-        `Expected GridArrError [${GridArrErrorCode.OUT_OF_RANGE}] to be thrown but get() was successful`
-      );
-    } catch (err) {
-      expect(err).toBeInstanceOf(GridArrError);
-      const error = err as GridArrError;
-      expect(error.code).toBe(GridArrErrorCode.OUT_OF_RANGE);
-    }
   });
 });
 
@@ -68,5 +70,15 @@ describe('getByIndex()', () => {
     { index: 16, expected: undefined },
   ])('Return correct value from buffer or undefined', ({ index, expected }) => {
     expect(getByIndex(grid, index)).toBe(expected);
+  });
+});
+
+describe('toCoord()', () => {
+  it.each([
+    { i: 0, w: 4, expected: { x: 0, y: 0 } },
+    { i: 6, w: 4, expected: { x: 2, y: 1 } },
+    { i: -2, w: 4, expected: { x: -2, y: -1 } },
+  ])('Return correct x/y coord for buffer index', ({ i, w, expected }) => {
+    expect(toCoord(i, w)).toStrictEqual(expected);
   });
 });

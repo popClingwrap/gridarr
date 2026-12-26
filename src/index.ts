@@ -2,7 +2,7 @@ import { toIndex } from './array-access.js';
 import { allocateBuffer } from './buffer-allocation.js';
 import { GridArrError, GridArrErrorCode } from './error-factory.js';
 import { ConfigValidation } from './grid-validation.js';
-import { DefaultCellData, GridConfig, GridCoord, Wrap } from './grid.model.js';
+import { DefaultCellData, GridConfig, Wrap } from './grid.model.js';
 import { isInBounds, resolveWrapping } from './grid.utils.js';
 
 //Used to grant private-ish access to the buffer by functions that take GridArr as an arg e.g array access stuff
@@ -14,7 +14,10 @@ export class GridArr<T = DefaultCellData> {
   private _height: number;
   private _wrapMode: Wrap;
 
-  /**Creates a new GridArr instance using either a prefilled array of data or the dimensions of the empty grid */
+  /**
+   * Creates a new GridArr instance using either a prefilled array of data or the dimensions of the empty grid
+   * @param config 
+   */
   constructor(config: GridConfig<T>) {
     ConfigValidation.validate(config);
 
@@ -26,18 +29,11 @@ export class GridArr<T = DefaultCellData> {
   }
 
   /**
-   * Converts an index in the 1D buffer to an x/y coord on the 2D grid
-   * Does not perform checks for out-of-bounds coords.
-   * Use getByIndex(i) if you need out-of-bound indexes to return undefined.
-   * @param i - The linear 1D buffer index.
-   * @returns The `{ x, y }` grid coordinates
-   */
-  toCoord(i: number): GridCoord {
-    return { x: i % this._width, y: Math.floor(i / this._width) };
-  }
-
-  /**
    * Safe getter using x/y coord, with bounds checking. Returns undefined if out of bounds.
+   * @param x 
+   * @param y 
+   * @param wrapOverride 
+   * @returns 
    */
   get(x: number, y: number, wrapOverride?: Wrap): T | undefined {
     const resolvedWrapMode = resolveWrapping(this._wrapMode, wrapOverride);
@@ -49,15 +45,11 @@ export class GridArr<T = DefaultCellData> {
   }
 
   /**
-   * Safe getter using buffer index, with bounds checking. Returns undefined if out of bounds.
-   */
-  // getByIndex(index: number): T | undefined {
-  //   if (index < 0 || index >= this._buffer.length) return undefined;
-  //   return this._buffer[index];
-  // }
-
-  /**
    * Safe setter for cell value, using x/y coord, with bounds checking. Throws OUT_OF_RANGE if out of bounds.
+   * @param x 
+   * @param y 
+   * @param value 
+   * @param wrapOverride 
    */
   set(x: number, y: number, value: T, wrapOverride?: Wrap): void {
     const resolvedWrapMode = resolveWrapping(this._wrapMode, wrapOverride);
@@ -69,23 +61,6 @@ export class GridArr<T = DefaultCellData> {
     this._buffer[toIndex(x, y, this._width, this._height, resolvedWrapMode)] =
       value;
   }
-
-  /**
-   * Safe setter for cell value, using x/y coord, with bounds checking. Throws OUT_OF_RANGE if out of bounds.
-   */
-  // setByIndex(index: number, value: T): void {
-  //   if (!this.indexIsInBounds(index)) {
-  //     throw new GridArrError(GridArrErrorCode.OUT_OF_RANGE, { index });
-  //   }
-  //   this._buffer[index] = value;
-  // }
-
-  /**
-   * Checks if the given index exists within grid boundaries.
-   */
-  // indexIsInBounds(index: number): boolean {
-  //   return index >= 0 && index < this._buffer.length;
-  // }
 
   //#region Getters & Setters
   get width() {

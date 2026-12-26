@@ -1,7 +1,7 @@
 /**Exports methods and utils for interacting with the grid using array indexes rather than x/y coords */
 
 import { GridArrError, GridArrErrorCode } from './error-factory.js';
-import { Wrap } from './grid.model.js';
+import { GridCoord, Wrap } from './grid.model.js';
 import { normalise, wrapDirections } from './grid.utils.js';
 import { GRID_BUFFER } from './index.js';
 
@@ -61,6 +61,18 @@ export function getByIndex<T>(
   }
   return buffer[index];
 }
+
+/**
+   * Converts an index in the 1D buffer to an x/y coord on the 2D grid
+   * Does not perform checks for out-of-bounds coords.
+   * Use getByIndex(i) if you need out-of-bound indexes to return undefined.
+   * @param i - The linear 1D buffer index.
+   * @param w - The width of the grid
+   * @returns The `{ x, y }` grid coordinates
+   */
+  export function toCoord(i: number, w:number): GridCoord {
+    return { x: i % w, y: Math.floor(i / w) };
+  }
 
 /**
  * Checks if the given index exists within buffer boundaries.
