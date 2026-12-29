@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Wrap } from '../grid.model.js';
-import { getByIndex, setByIndex, toCoord, toIndex } from '../array-access.js';
+import { toCoord, toIndex } from '../array-access.js';
 import { GridArr } from '../index.js';
 import { GridArrError, GridArrErrorCode } from '../error-factory.js';
 
@@ -30,7 +30,7 @@ describe('setByIndex()', () => {
         height: 10,
         fill: (i, x, y) => `${i}, ${x}, ${y}`,
       });
-      setByIndex(grid.buffer, 5, 'foo');
+      grid.setByIndex(5, 'foo');
       expect(grid.get(5, 0)).toBe('foo');
     });
   });
@@ -44,7 +44,7 @@ describe('setByIndex()', () => {
       });
 
       try {
-        setByIndex(grid.buffer, 500, 'foo');
+        grid.setByIndex(500, 'foo');
         expect.fail(
           `Expected GridArrError [${GridArrErrorCode.OUT_OF_RANGE}] to be thrown but get() was successful`
         );
@@ -69,7 +69,7 @@ describe('getByIndex()', () => {
     { index: -1, expected: undefined },
     { index: 16, expected: undefined },
   ])('Return correct value from buffer or undefined', ({ index, expected }) => {
-    expect(getByIndex(grid.buffer, index)).toBe(expected);
+    expect(grid.getByIndex(index)).toBe(expected);
   });
 });
 

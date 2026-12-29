@@ -1,6 +1,4 @@
 /**Exports methods and utils for interacting with the grid using array indexes rather than x/y coords */
-
-import { GridArrError, GridArrErrorCode } from './error-factory.js';
 import { GridCoord, Wrap } from './grid.model.js';
 import { normalise, wrapDirections } from './grid.utils.js';
 
@@ -26,32 +24,6 @@ export function toIndex<T>(
 }
 
 /**
- * Safe setter for cell value, using buffer index, with bounds checking. Throws OUT_OF_RANGE if out of bounds
- * @param grid
- * @param index
- * @param value
- */
-export function setByIndex<T>(buffer: T[], index: number, value: T): void {
-  if (!indexIsInBounds(buffer, index)) {
-    throw new GridArrError(GridArrErrorCode.OUT_OF_RANGE, { index });
-  }
-  buffer[index] = value;
-}
-
-/**
- * Safe getter using buffer index, with bounds checking. Returns undefined if out of bounds.
- * @param grid - An instance of GridArr
- * @param index - The buffer index to retrieve a value from
- * @returns <T>|undefined - Value from the buffer
- */
-export function getByIndex<T>(buffer: T[], index: number): T | undefined {
-  if (!indexIsInBounds(buffer, index)) {
-    return undefined;
-  }
-  return buffer[index];
-}
-
-/**
  * Converts an index in the 1D buffer to an x/y coord on the 2D grid
  * Does not perform checks for out-of-bounds coords.
  * Use getByIndex(i) if you need out-of-bound indexes to return undefined.
@@ -61,14 +33,4 @@ export function getByIndex<T>(buffer: T[], index: number): T | undefined {
  */
 export function toCoord(i: number, w: number): GridCoord {
   return { x: i % w, y: Math.floor(i / w) };
-}
-
-/**
- * Checks if the given index exists within buffer boundaries.
- * @param buffer
- * @param index
- * @returns boolean
- */
-function indexIsInBounds<T>(buffer: T[], index: number): boolean {
-  return index >= 0 && index < buffer.length;
 }
