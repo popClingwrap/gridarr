@@ -1,10 +1,8 @@
 /**Exports methods and utils for interacting with the grid using array indexes rather than x/y coords */
 
-import { GRID_BUFFER } from './buffer-key.js';
 import { GridArrError, GridArrErrorCode } from './error-factory.js';
 import { GridCoord, Wrap } from './grid.model.js';
 import { normalise, wrapDirections } from './grid.utils.js';
-import { GridArr } from './index.js';
 
 /**
  * Converts an x/y coord on the 2D grid to an index within the 1D buffer.
