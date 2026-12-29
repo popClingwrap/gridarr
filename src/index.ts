@@ -85,20 +85,59 @@ export class GridArr<T = DefaultCellData> {
     return this._buffer[index];
   }
 
-  insertCols(indexes:number[]){
-
+  /**
+   * Creates new columns at the provided indexes and optionally populates the cells
+   * @param indexes - Position at which to add new columns
+   * @param fill - Optional function to populate the new cells
+   */
+  insertCols(
+    indexes: number[],
+    fill?: (i: number, x: number, y: number) => void
+  ) {
+    const fillFn = fill ?? ((i, x, y) => ({ index: i, x, y }));
   }
 
-  deleteCols(indexes:number[]){
+  /**
+   * Deletes columns at the provided indexes
+   * @param indexes - Position at which to remove columns
+   */
+  deleteCols(
+    indexes: number[],
+    fill: (i: number, x: number, y: number) => void
+  ) {}
 
+  /**
+   * Creates new rows at the provided indexes and optionally populates the cells
+   * @param indexes - Position at which to add new rows
+   * @param fill - Optional function to populate the new cells
+   */
+  insertRows(
+    indexes: number[],
+    fill?: (i: number, x: number, y: number) => void
+  ) {
+    const fillFn = fill ?? ((i, x, y) => ({ index: i, x, y }));
   }
 
-  resize(){
+  /**
+   * Deletes rows at the provided indexes
+   * @param indexes - Position at which to remove rows
+   */
+  deleteRows(
+    indexes: number[],
+    fill: (i: number, x: number, y: number) => void
+  ) {}
 
-  }
+  resize(newWidth: number, newHeight: number, anchor: RESIZE_ANCHOR) {}
 
-  forEachBuffer(update:(i:number, x:number, y:number)=>void){
-
+  mapCells(update: (val: T, i: number, x: number, y: number) => T) {
+    for (let a = 0; a < this._buffer.length; a++) {
+      this._buffer[a] = update(
+        this._buffer[a],
+        a,
+        a % this._width,
+        Math.floor(a / this._width)
+      );
+    }
   }
 
   /**
@@ -127,12 +166,15 @@ export class GridArr<T = DefaultCellData> {
   get wrapMode() {
     return this._wrapMode;
   }
-
-  /**
-   * Returns the raw grid buffer as an Array.
-   * !! NOT RECOMMENDED FOR DIRECT ACCESSS - Use dedicated methods to read and write data.
-   */
-  // get buffer(): T[] {
-  //   return this._buffer;
-  // }
 }
+
+export type RESIZE_ANCHOR =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'center-left'
+  | 'center'
+  | 'center-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right';
