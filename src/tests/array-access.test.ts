@@ -30,7 +30,7 @@ describe('setByIndex()', () => {
         height: 10,
         fill: (i, x, y) => `${i}, ${x}, ${y}`,
       });
-      setByIndex(grid, 5, 'foo');
+      setByIndex(grid.buffer, 5, 'foo');
       expect(grid.get(5, 0)).toBe('foo');
     });
   });
@@ -44,7 +44,7 @@ describe('setByIndex()', () => {
       });
 
       try {
-        setByIndex(grid, 500, 'foo');
+        setByIndex(grid.buffer, 500, 'foo');
         expect.fail(
           `Expected GridArrError [${GridArrErrorCode.OUT_OF_RANGE}] to be thrown but get() was successful`
         );
@@ -69,7 +69,7 @@ describe('getByIndex()', () => {
     { index: -1, expected: undefined },
     { index: 16, expected: undefined },
   ])('Return correct value from buffer or undefined', ({ index, expected }) => {
-    expect(getByIndex(grid, index)).toBe(expected);
+    expect(getByIndex(grid.buffer, index)).toBe(expected);
   });
 });
 

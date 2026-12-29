@@ -5,9 +5,6 @@ import { ConfigValidation } from './grid-validation.js';
 import { DefaultCellData, GridConfig, Wrap } from './grid.model.js';
 import { isInBounds, resolveWrapping } from './grid.utils.js';
 
-//Used to grant private-ish access to the buffer by functions that take GridArr as an arg e.g array access stuff
-export const GRID_BUFFER = Symbol('gridBuffer');
-
 export class GridArr<T = DefaultCellData> {
   private _buffer: T[] = [];
   private _width: number;
@@ -79,8 +76,11 @@ export class GridArr<T = DefaultCellData> {
     return this._wrapMode;
   }
 
-  //The symbol as a key means this method is hiddem from autocomplete and keeps the buffer private-ish
-  get [GRID_BUFFER](): T[] {
+  /**
+   * Returns the raw grid buffer as an Array.
+   * !! NOT RECOMMENDED FOR DIRECT ACCESSS - Use dedicated methods to read and write data.
+   */
+  get buffer(): T[] {
     return this._buffer;
   }
 }

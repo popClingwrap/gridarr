@@ -1,9 +1,10 @@
 /**Exports methods and utils for interacting with the grid using array indexes rather than x/y coords */
 
+import { GRID_BUFFER } from './buffer-key.js';
 import { GridArrError, GridArrErrorCode } from './error-factory.js';
 import { GridCoord, Wrap } from './grid.model.js';
 import { normalise, wrapDirections } from './grid.utils.js';
-import { GRID_BUFFER } from './index.js';
+import { GridArr } from './index.js';
 
 /**
  * Converts an x/y coord on the 2D grid to an index within the 1D buffer.
@@ -32,13 +33,7 @@ export function toIndex<T>(
  * @param index
  * @param value
  */
-export function setByIndex<T>(
-  grid: { readonly [GRID_BUFFER]: T[] },
-  index: number,
-  value: T
-): void {
-  const buffer = grid[GRID_BUFFER];
-
+export function setByIndex<T>(buffer: T[], index: number, value: T): void {
   if (!indexIsInBounds(buffer, index)) {
     throw new GridArrError(GridArrErrorCode.OUT_OF_RANGE, { index });
   }
@@ -51,11 +46,7 @@ export function setByIndex<T>(
  * @param index - The buffer index to retrieve a value from
  * @returns <T>|undefined - Value from the buffer
  */
-export function getByIndex<T>(
-  grid: { readonly [GRID_BUFFER]: T[] },
-  index: number
-): T | undefined {
-  const buffer = grid[GRID_BUFFER];
+export function getByIndex<T>(buffer: T[], index: number): T | undefined {
   if (!indexIsInBounds(buffer, index)) {
     return undefined;
   }
@@ -63,16 +54,16 @@ export function getByIndex<T>(
 }
 
 /**
-   * Converts an index in the 1D buffer to an x/y coord on the 2D grid
-   * Does not perform checks for out-of-bounds coords.
-   * Use getByIndex(i) if you need out-of-bound indexes to return undefined.
-   * @param i - The linear 1D buffer index.
-   * @param w - The width of the grid
-   * @returns The `{ x, y }` grid coordinates
-   */
-  export function toCoord(i: number, w:number): GridCoord {
-    return { x: i % w, y: Math.floor(i / w) };
-  }
+ * Converts an index in the 1D buffer to an x/y coord on the 2D grid
+ * Does not perform checks for out-of-bounds coords.
+ * Use getByIndex(i) if you need out-of-bound indexes to return undefined.
+ * @param i - The linear 1D buffer index.
+ * @param w - The width of the grid
+ * @returns The `{ x, y }` grid coordinates
+ */
+export function toCoord(i: number, w: number): GridCoord {
+  return { x: i % w, y: Math.floor(i / w) };
+}
 
 /**
  * Checks if the given index exists within buffer boundaries.
